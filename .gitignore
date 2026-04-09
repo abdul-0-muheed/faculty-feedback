@@ -1,6 +1,18 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# dependencies
+# ─── Environment Variables (NEVER commit — contains Supabase keys & passwords) ─
+.env
+.env*
+.env.local
+.env.development
+.env.development.local
+# .env.production is intentionally committed — it's a safe template with no real secrets.
+!.env.production
+.env.production.local
+.env.test
+.env.test.local
+
+# ─── Dependencies ────────────────────────────────────────────────────────────
 /node_modules
 /.pnp
 .pnp.*
@@ -10,32 +22,41 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# ─── Next.js Build Output ────────────────────────────────────────────────────
 /.next/
 /out/
 
-# production
+# ─── Production Build ────────────────────────────────────────────────────────
 /build
+/dist
 
-# misc
-.DS_Store
-*.pem
+# ─── Testing ─────────────────────────────────────────────────────────────────
+/coverage
 
-# debug
+# ─── Debug & Logs ────────────────────────────────────────────────────────────
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
 
-# env files (can opt-in for committing if needed)
-.env*
+# ─── OS Files ────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.pem
 
-# vercel
-.vercel
+# ─── Editor & IDE ────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
-# typescript
+# ─── TypeScript ──────────────────────────────────────────────────────────────
 *.tsbuildinfo
 next-env.d.ts
+
+# ─── Vercel / Deployment ─────────────────────────────────────────────────────
+.vercel
+.turbo/

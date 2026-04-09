@@ -1,0 +1,535 @@
+# 📄 Faculty Feedback System – Final Specification (Updated)
+
+---
+
+# 🧠 1. System Overview
+
+This system is a **lab-based feedback web application** where:
+
+* Students submit feedback without login
+* Feedback is controlled using **device session ID**
+* Admin manages system via dashboard
+* Faculty data is added through a **public form**
+* Questions support both:
+
+  * MCQ (for charts)
+  * Text input (for suggestions)
+
+---
+
+# 🧑‍🎓 2. Student Flow (Final)
+
+---
+
+## 🔁 Flow Summary
+
+```text
+Open → Session Created → Select Class → View Faculty → Submit → Next → Complete → Admin Reset
+```
+
+---
+
+## 🟢 Step 1: Open Page
+
+* Student opens:
+
+```text
+/student
+```
+
+* System generates:
+
+```text
+student_session_id
+```
+
+* Stored in browser (localStorage)
+
+---
+
+## 🟡 Step 2: Select Class
+
+* Dropdown:
+
+  * BCA 1st Year
+  * BCA 2nd Year
+
+---
+
+## 🔵 Step 3: Auto Load Faculty
+
+* Based on selected class:
+
+  * Fetch from `faculty_classes`
+
+---
+
+### Display:
+
+```text
+Rahul Sir     ✅ Completed
+Anita Ma'am   ⏳ Pending
+```
+
+---
+
+## 🟣 Step 4: Submit Feedback (Per Faculty)
+
+---
+
+### Question Types:
+
+---
+
+### ✅ MCQ
+
+```text
+How is teaching clarity?
+
+( ) Excellent  
+( ) Good  
+( ) Average  
+( ) Poor  
+```
+
+---
+
+### ✅ Text Input
+
+```text
+Any suggestions?
+
+[ Write your answer... ]
+```
+
+---
+
+## 🟠 Step 5: Submission Logic
+
+On submit:
+
+* Create `feedback_sessions`
+* Insert into `answers`
+
+---
+
+## 🚫 Duplicate Prevention
+
+* One session → one faculty → one submission
+
+```text
+unique(student_session_id, faculty_id)
+```
+
+---
+
+## 🔁 Step 6: Continue Flow
+
+* Auto move to next faculty
+* Show progress:
+
+```text
+Completed: 2 / 5
+```
+
+---
+
+## 🟢 Step 7: Completion
+
+```text
+✅ All feedback completed
+```
+
+* Disable further submissions
+
+---
+
+## 🔒 Step 8: Admin Reset (Device Control)
+
+* Reset button appears ONLY after completion
+* Requires password
+
+---
+
+## Reset Logic:
+
+* Clears session
+* Generates new session
+* Ready for next student
+
+---
+
+# 👨‍🏫 3. Faculty Management (Public Form – No Auth)
+
+---
+
+## 🧾 Access
+
+```text
+/faculty-form
+```
+
+* No login required
+
+---
+
+## 🟢 Form Fields
+
+* Faculty Name
+* Select Classes (multi-select)
+
+---
+
+## 🧠 Behavior
+
+On submit:
+
+1. Insert into `faculties`
+2. Insert into `faculty_classes`
+
+---
+
+## 📋 Admin View
+
+Admin can:
+
+* View all faculty
+* See mapped classes
+* Delete faculty
+
+---
+
+## 🗑️ Delete Behavior
+
+* Deletes:
+
+  * Faculty
+  * Mapping
+  * Related feedback (cascade)
+
+---
+
+## ⚠️ Notes
+
+* No department field
+* At least one class required
+* Optional: prevent duplicate names
+
+---
+
+# 🧑‍💼 4. Admin Capabilities
+
+---
+
+## 🔐 Authentication
+
+* Secure login (Supabase Auth)
+
+---
+
+## 🏫 4.1 Class Management
+
+* Add class
+* View class list
+* Delete class
+
+---
+
+## 👨‍🏫 4.2 Faculty Management
+
+* View all faculty
+* Delete faculty
+* View class mapping
+
+---
+
+## ❓ 4.3 Question Management
+
+---
+
+## Question Types Supported
+
+---
+
+### ✅ 1. MCQ (Primary)
+
+* Single selection
+* Used for charts
+
+---
+
+### ✅ 2. Text Input
+
+* Open-ended responses
+* Used for suggestions
+
+---
+
+## 🟢 Add Question UI
+
+---
+
+### Select Type
+
+```text
+(•) MCQ
+( ) Text
+```
+
+---
+
+### If MCQ:
+
+```text
+Options:
+- Excellent
+- Good
+- Average
+- Poor
+```
+
+---
+
+### If Text:
+
+```text
+No options required
+```
+
+---
+
+## Features:
+
+* Add / Edit question
+* Activate / deactivate
+* Dynamic options
+
+---
+
+# 📊 5. Analytics & Reports
+
+---
+
+# 🎯 5.1 MCQ Analysis (Charts)
+
+---
+
+## Data Source:
+
+* `answers.option_id`
+
+---
+
+## Output:
+
+| Option    | Count |
+| --------- | ----- |
+| Excellent | 25    |
+| Good      | 40    |
+
+---
+
+## Visualization:
+
+* ✅ Pie Chart (primary)
+* ✅ Bar Chart (optional)
+
+---
+
+## Insight:
+
+* Clear performance distribution
+
+---
+
+# 📝 5.2 Text Analysis (Manual)
+
+---
+
+## Data Source:
+
+* `answers.text_answer`
+
+---
+
+## Output:
+
+```text
+- "Very good teaching"
+- "Needs more examples"
+- "Explains clearly"
+```
+
+---
+
+## Display:
+
+* Scrollable list
+* Per question
+
+---
+
+## Purpose:
+
+* Capture qualitative feedback
+
+---
+
+# 👨‍🏫 5.3 Faculty-wise Analysis
+
+---
+
+## Shows:
+
+* Total submissions per faculty
+* Performance across questions
+
+---
+
+# 🏫 5.4 Class-wise Analysis
+
+---
+
+## Shows:
+
+* Feedback trends by class
+* Participation level
+
+---
+
+# 📉 5.5 Overall Statistics
+
+---
+
+* Total submissions
+* Completed sessions
+* Feedback coverage
+
+---
+
+# 🧠 6. Data Integrity & Control
+
+---
+
+## ✅ Session-Based Control
+
+* Each student → one session
+* Stored in browser
+
+---
+
+## ✅ Duplicate Prevention
+
+* Enforced in database
+
+---
+
+## 🔒 Controlled Environment
+
+* Same device reused
+* Admin resets manually
+
+---
+
+## 🧠 Source of Truth
+
+* Database tracks:
+
+  * Completed faculty
+  * Remaining
+
+---
+
+# ⚙️ 7. Database Design Summary
+
+---
+
+## Tables:
+
+```text
+classes
+faculties
+faculty_classes
+questions
+question_options
+feedback_sessions
+answers
+```
+
+---
+
+## Key Concepts:
+
+---
+
+### 🔗 Many-to-Many
+
+```text
+faculties ↔ classes
+```
+
+---
+
+### 🧑‍🎓 Session Tracking
+
+```text
+student_session_id
+```
+
+---
+
+### 🧾 Answer Types
+
+```text
+MCQ → option_id
+TEXT → text_answer
+```
+
+---
+
+# 🚫 8. System Rules
+
+---
+
+## Students:
+
+* No login
+* Cannot reset
+* Cannot resubmit
+* Must complete all faculty
+
+---
+
+## Admin:
+
+* Full control
+* Can reset session
+* Can delete faculty
+* Can manage questions
+
+---
+
+## Faculty Form:
+
+* Public
+* No auth
+* Controlled by usage
+
+---
+
+# 🧠 9. System Strengths
+
+---
+
+## ✅ Advantages
+
+* Fast student flow
+* Clean analytics
+* Flexible questions
+* Real-time control
+* Scalable structure
+
+---
+
+
+

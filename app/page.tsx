@@ -1,65 +1,124 @@
-import Image from "next/image";
+import Link from "next/link";
+
+const studentEnabled = process.env.NEXT_PUBLIC_STUDENT_ENABLED === "true";
+const facultyEnabled = process.env.NEXT_PUBLIC_FACULTY_ENABLED === "true";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-neutral-50 text-neutral-900">
+
+      {/* Top bar */}
+      <div className="border-b border-neutral-200 bg-white">
+        <div className="max-w-3xl mx-auto px-6 h-14 flex items-center justify-between">
+          <span className="text-sm font-semibold tracking-tight text-neutral-700">
+            Feedback Portal
+          </span>
+          <Link
+            href="/admin"
+            className="text-xs text-red-400 hover:text-neutral-700 transition-colors"
+          >
+            Admin console
+          </Link>
+        </div>
+      </div>
+
+      {/* Main */}
+      <div className="max-w-3xl mx-auto px-6 py-16">
+
+        <div className="mb-10">
+          <h1 className="text-2xl font-semibold text-neutral-900 mb-1">
+            Welcome
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-sm text-neutral-500">
+            Internal faculty feedback system. Select your role to continue.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <PortalCard
+            href="/student"
+            enabled={studentEnabled}
+            icon="🎓"
+            title="Student"
+            description="Evaluate your assigned faculty members for this session."
+            cta="Open student form"
+          />
+          <PortalCard
+            href="/faculty-form"
+            enabled={facultyEnabled}
+            icon="🧑‍🏫"
+            title="Faculty"
+            description="Register your profile and link to the classes you teach."
+            cta="Open faculty form"
+          />
         </div>
-      </main>
+
+        {/* Status strip */}
+        <div className="mt-10 flex flex-wrap gap-4 text-xs text-neutral-400">
+          <StatusPill label="Student portal" active={studentEnabled} />
+          <StatusPill label="Faculty portal" active={facultyEnabled} />
+        </div>
+
+      </div>
     </div>
+  );
+}
+
+function PortalCard({
+  href,
+  enabled,
+  icon,
+  title,
+  description,
+  cta,
+}: {
+  href: string;
+  enabled: boolean;
+  icon: string;
+  title: string;
+  description: string;
+  cta: string;
+}) {
+  const base =
+    "flex flex-col gap-4 p-6 rounded-xl border bg-white transition-all duration-150";
+
+  if (!enabled) {
+    return (
+      <div className={`${base} border-neutral-100 opacity-50 cursor-not-allowed select-none`}>
+        <span className="text-2xl">{icon}</span>
+        <div>
+          <p className="font-medium text-neutral-500">{title}</p>
+          <p className="text-xs text-neutral-400 mt-1 leading-relaxed">{description}</p>
+        </div>
+        <span className="text-xs text-neutral-300 mt-auto">Unavailable</span>
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href={href}
+      className={`${base} border-neutral-200 hover:border-neutral-400 hover:shadow-sm group`}
+    >
+      <span className="text-2xl">{icon}</span>
+      <div>
+        <p className="font-medium text-neutral-800 group-hover:text-neutral-900">{title}</p>
+        <p className="text-xs text-neutral-500 mt-1 leading-relaxed">{description}</p>
+      </div>
+      <span className="text-xs text-neutral-400 group-hover:text-neutral-600 mt-auto transition-colors">
+        {cta} →
+      </span>
+    </Link>
+  );
+}
+
+function StatusPill({ label, active }: { label: string; active: boolean }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <span
+        className={`w-1.5 h-1.5 rounded-full ${active ? "bg-emerald-400" : "bg-neutral-300"}`}
+      />
+      {label}: {active ? "active" : "disabled"}
+    </span>
   );
 }
